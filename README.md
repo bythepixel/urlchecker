@@ -64,6 +64,26 @@ This GitHub Action reads a JSON file, crawls the URLs, and checks the resposnes.
 View the files in the [json](json) folder to see more examples. See the Golang
 [regexp][1] package for additional information on supported regular expressions.
 
+## Custom Request Header
+
+Set `header_name` and `header_value` to send a custom header with each request,
+for example to get past a firewall that blocks bots:
+
+```yaml
+      - name: Check URLs
+        uses: bythepixel/urlchecker@v0.17.0
+        with:
+          hostname: 'example.com'
+          filename: ./urls.json
+          header_name: 'X-Crawler-Token'
+          header_value: ${{ secrets.CRAWLER_TOKEN }}
+```
+
+* Set both inputs or neither. The action fails if only one has a value, which
+  also catches a missing secret.
+* The header is only sent to `hostname` (ignoring a leading `www.`) and its
+  subdomains, so it doesn't leak through redirects or links to other sites.
+
 ## Environment Variables
 
 This Action uses these environment variables
