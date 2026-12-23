@@ -4,9 +4,11 @@ import (
 	"flag"
 	"log"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/bythepixel/urlchecker/pkg/checker"
+	"github.com/bythepixel/urlchecker/pkg/client"
 	"github.com/bythepixel/urlchecker/pkg/config"
 	"github.com/bythepixel/urlchecker/pkg/slack"
 )
@@ -45,6 +47,18 @@ func main() {
 	}
 	if hostname == "" {
 		log.Fatal("Missing hostname flag")
+	}
+
+	// The header is read from the environment instead of a flag to keep its
+	// value, usually a secret, out of the process arguments.
+	headerName := strings.TrimSpace(os.Getenv(config.EnvHeaderName))
+	headerValue := strings.TrimSpace(os.Getenv(config.EnvHeaderValue))
+	if (headerName == "") != (headerValue == "") {
+		log.Fatal("header_name and header_value must be set together")
+	}
+	if headerName != "" {
+		client.SetHeader(hostname, headerName, headerValue)
+		log.Printf("Sending the %s header to %s\n", headerName, hostname)
 	}
 
 	// Attempt to read the file specified.

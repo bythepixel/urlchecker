@@ -21,6 +21,14 @@ inputs:
     description: 'number of seconds to sleep between requests'
     required: false
     default: 0
+  header_name:
+    description: 'Name of a custom header to send with each request. Requires header_value'
+    required: false
+    default: ''
+  header_value:
+    description: 'Value of the custom header. Use a secret if it grants access'
+    required: false
+    default: ''
 branding:
   icon: check-square
   color: gray-dark
